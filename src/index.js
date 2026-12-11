@@ -1,5 +1,7 @@
 // Tủ sách Hùng Linh: Worker nhỏ lo ô chat và công cụ dịch.
 import { handleTranslate } from "./translate.js";
+import { handleHit, handleTelegram, handleStatsTest, scheduledReport } from "./stats.js";
+export { Stats } from "./stats.js";
 // Mọi request khác được Cloudflare phục vụ thẳng từ public/ (static assets).
 // POST /api/message  ->  chuyển tin nhắn tới Telegram của chủ site.
 
@@ -75,6 +77,13 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/message") return handleMessage(request, env);
     if (url.pathname.startsWith("/api/tr/")) return handleTranslate(request, env, url);
+    if (url.pathname === "/api/hit") return handleHit(request, env);
+    if (url.pathname === "/api/tg") return handleTelegram(request, env);
+    if (url.pathname === "/api/stats/test") return handleStatsTest(request, env, url);
     return env.ASSETS.fetch(request);
+  },
+  // 8:00 sáng giờ Việt Nam: báo cáo lượt đọc về Telegram
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(scheduledReport(env));
   },
 };

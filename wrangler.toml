@@ -10,5 +10,18 @@ command = "node scripts/build.mjs"
 directory = "./public"
 binding = "ASSETS"
 not_found_handling = "none"
-# Worker chỉ chạy khi không có file tĩnh khớp đường dẫn (tức là /api/message).
+# Worker chỉ chạy khi không có file tĩnh khớp đường dẫn (tức là /api/...).
 run_worker_first = false
+
+# Thống kê lượt đọc (src/stats.js): Durable Object có SQLite, Cloudflare tự tạo khi deploy.
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stats"]
+
+# Báo cáo Telegram lúc 01:00 UTC = 8:00 sáng giờ Việt Nam.
+[triggers]
+crons = ["0 1 * * *"]
