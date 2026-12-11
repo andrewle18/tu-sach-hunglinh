@@ -106,6 +106,17 @@ Tạo bot (bỏ qua nếu đã có bot từ lần trước):
 
 Mở site, bấm nút tròn góc dưới bên phải, gửi thử một tin. Tin sẽ vào Telegram của anh. Ô chat là một chiều: anh trả lời độc giả qua email/số điện thoại họ để lại.
 
+### Bước 4. Thống kê lượt đọc, báo cáo qua Telegram
+
+Không cần cấu hình thêm: dùng luôn bot và hai secret ở Bước 3. Cơ sở dữ liệu (Durable Object có SQLite) Cloudflare tự tạo khi deploy.
+
+- **8:00 sáng mỗi ngày** bot gửi báo cáo ngày hôm qua: số người đọc, lượt đọc chương, tỉ lệ đọc hết chương, lượt tải EPUB/PDF, sách và chương được đọc nhiều, quốc gia, nguồn truy cập (Facebook, Google…). Thứ Hai gửi thêm báo cáo 7 ngày; ngày 1 gửi thêm báo cáo tháng.
+- **Gửi thử ngay và bật lệnh cho bot** (chỉ cần làm một lần sau khi deploy): mở trình duyệt vào
+  `https://small-voice-4cb4.lehunglinh18.workers.dev/api/stats/test?key=` + dãy số TELEGRAM_CHAT_ID.
+  Sau đó nhắn cho bot: `/homnay`, `/homqua`, `/tuan`, `/thang`. Bot chỉ trả lời anh.
+- **Không đếm máy của mình**: trên mỗi máy/điện thoại, mở site một lần với `?khongdem=1` ở cuối địa chỉ (ví dụ `…workers.dev/?khongdem=1`). Bật lại: `?khongdem=0`.
+- Ẩn danh: không cookie, không lưu IP; mỗi trình duyệt có một mã ngẫu nhiên để đếm "người đọc". Bot tìm kiếm bị loại.
+
 **Đừng dùng nút "New deployment" kéo thả thư mục nữa.** Cách đó chỉ đưa file tĩnh lên, bỏ qua bước tự dựng kệ sách và ô chat. Từ giờ mọi thay đổi đi qua GitHub.
 
 ---
@@ -120,6 +131,7 @@ npx wrangler deploy    # deploy tay, không qua GitHub
 ```
 
 - `scripts/build.mjs`: đọc từng EPUB (không cần thư viện ngoài), tách theo mục lục thành phần/chương, xuất hình ảnh, lấy bìa, đếm chương và từ, viết `public/books.js`. `wrangler.toml` khai báo `[build] command` nên script tự chạy trước mỗi `wrangler deploy`/`wrangler dev`.
+- `src/stats.js`: thống kê lượt đọc (`POST /api/hit`, cron báo cáo, webhook `/api/tg`); phía trình duyệt là `public/assets/stats.js`.
 - `src/index.js`: Worker nhận `POST /api/message` (honeypot, giới hạn 5 tin/phút/IP) rồi gửi về Telegram. Mọi đường dẫn khác phục vụ thẳng từ `public/`.
 - Thử ô chat trên máy: tạo `.dev.vars` gồm `TELEGRAM_BOT_TOKEN=...` và `TELEGRAM_CHAT_ID=...` (đã nằm trong `.gitignore`).
 

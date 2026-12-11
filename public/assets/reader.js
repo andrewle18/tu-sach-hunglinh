@@ -90,12 +90,21 @@
     document.querySelectorAll("#toc a").forEach(function (a) { a.classList.toggle("active", +a.dataset.i === i); });
     history.replaceState(null, "", "#" + u.id);
     LS.set("pos:" + slug, u.id);
+    doneSent = false;
+    emit("tshl:chapter");
     requestAnimationFrame(function () {
       var max = document.documentElement.scrollHeight - innerHeight;
       window.scrollTo(0, frac ? Math.round(frac * max) : 0);
       updatePos(); saveProgress();
     });
     root.classList.remove("chrome-off");
+  }
+
+  /* báo cho assets/stats.js (đếm lượt đọc) */
+  var doneSent = false;
+  function emit(name) {
+    var u = units[idx]; if (!u) return;
+    try { window.dispatchEvent(new CustomEvent(name, { detail: { book: slug, ch: u.id, title: label(u), bookTitle: (window.BOOK || {}).title || meta.title || slug } })); } catch (e) {}
   }
 
   function chapFrac() {
@@ -128,6 +137,7 @@
     if (y > lastY + 12 && y > 80) root.classList.add("chrome-off");
     else if (y < lastY - 40) root.classList.remove("chrome-off");
     lastY = y; updatePos(); saveProgress();
+    if (!doneSent && chapFrac() > 0.9 && document.documentElement.scrollHeight > innerHeight * 1.5) { doneSent = true; emit("tshl:chapterdone"); }
   }, { passive: true });
   $("scroller").addEventListener("click", function (e) {
     if (e.target.closest("a,button,input,figure,table")) return;
